@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พวกเรา の音声テスト</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;padding:18px 16px 40px;background:#1d1c1b;color:#e8e2d6;font-family:-apple-system,"Hiragino Sans",sans-serif;}
+h1{font-size:18px;margin:0 0 6px}
+h2{font-size:15px;margin:22px 0 8px;color:#d49a78}
+p{font-size:13px;color:#9a948a;line-height:1.7;margin:0 0 12px}
+.row{display:grid;grid-template-columns:40px 1fr 80px;gap:8px;align-items:center;margin-bottom:8px}
+.k{font-size:18px;font-weight:700;color:#d49a78;text-align:center}
+.n{font-size:20px;min-width:0;overflow-wrap:anywhere}
+.n small{display:block;font-size:11px;color:#9a948a}
+button{padding:12px 6px;border-radius:14px;border:1px solid #3b3935;background:#262523;color:#fff;font-size:15px;font-family:inherit}
+button:active{opacity:.6}
+.free{display:grid;grid-template-columns:1fr 80px;gap:8px}
+.free input{min-width:0;padding:12px;border-radius:12px;background:#262523;color:#fff;border:1px solid #3b3935;font-size:18px}
+#st{font-size:12px;color:#9a948a;margin-top:12px}
+</style></head><body>
+<h1>🔊 พวกเรา（私たち）の音声テスト</h1>
+<p>アプリと同じ声・同じ速さで読み上げます。「プアック・ラオ」に聞こえるものの記号（A〜H）を教えてください。</p>
+<h2>① 直し方の候補</h2>
+<div id="fix"></div>
+<h2>② 原因を調べる用</h2>
+<div id="diag"></div>
+<h2>③ 自由に試す</h2>
+<div class="free"><input id="free" value="พวกเรา"><button onclick="say(document.getElementById('free').value)">再生</button></div>
+<div id="st"></div>
+<script>
+const FIX=[
+ ['A','พวกเรา','今のアプリ'],
+ ['B','พวก เรา','間にスペース'],
+ ['C','พวก​เรา','見えない区切り'],
+ ['D','พวก, เรา','間に読点'],
+ ['E','พ่วกเรา','声調記号を足す（音は同じはず）'],
+ ['F','ภวกเรา','同じ音の別の文字'],
+];
+const DIAG=[
+ ['G','พวก','พวก だけ'],
+ ['H','เรา','เรา だけ'],
+ ['I','พวกเขา','彼ら'],
+ ['J','พวกเราไปด้วยกันครับ','例文（単語カードの例文と同じ）'],
+];
+function row(r){return '<div class="row"><div class="k">'+r[0]+'</div><div class="n">'+r[1].replace('​','|')+'<small>'+r[2]+'</small></div><button data-t="'+r[1]+'">再生</button></div>';}
+document.getElementById('fix').innerHTML=FIX.map(row).join('');
+document.getElementById('diag').innerHTML=DIAG.map(row).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)say(b.dataset.t);});
+function say(t){
+  try{
+    const syn=window.speechSynthesis; if(!syn||!t) return;
+    syn.cancel();
+    const v=(syn.getVoices()||[]).find(v=>v.lang&&v.lang.toLowerCase().startsWith('th'));
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='th-TH'; u.rate=0.85; if(v) u.voice=v;
+    syn.speak(u);
+    document.getElementById('st').textContent='声：'+(v?v.name:'（タイ語の声が見つからない）');
+  }catch(e){}
+}
+if(window.speechSynthesis) speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body></html>
