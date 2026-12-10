@@ -13,49 +13,66 @@ p{font-size:13px;color:#9a948a;line-height:1.7;margin:0 0 12px}
 .n small{display:block;font-size:11px;color:#9a948a}
 button{padding:12px 6px;border-radius:14px;border:1px solid #3b3935;background:#262523;color:#fff;font-size:15px;font-family:inherit}
 button:active{opacity:.6}
+button.on{border-color:#7fb08a;color:#bfe3c6;background:#2c3a2f}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:10px 12px;font-size:13px}
 .free{display:grid;grid-template-columns:1fr 80px;gap:8px}
 .free input{min-width:0;padding:12px;border-radius:12px;background:#262523;color:#fff;border:1px solid #3b3935;font-size:18px}
 #st{font-size:12px;color:#9a948a;margin-top:12px}
 </style></head><body>
-<h1>🔊 พวกเรา（私たち）の音声テスト</h1>
-<p>アプリと同じ声・同じ速さで読み上げます。「プアック・ラオ」に聞こえるものの記号（A〜H）を教えてください。</p>
-<h2>① 直し方の候補</h2>
-<div id="fix"></div>
-<h2>② 原因を調べる用</h2>
-<div id="diag"></div>
-<h2>③ 自由に試す</h2>
+<h1>🔊 พวกเรา（私たち）の音声テスト 2回目</h1>
+<p>声と速さを選んでから、下の「再生」を押してください。「プアック・ラオ」に聞こえる組み合わせ（声の名前＋記号）を教えてください。</p>
+<h2>① 声を選ぶ</h2>
+<div class="chips" id="voices"><span style="font-size:13px;color:#9a948a">読み込み中…</span></div>
+<p id="vnote" style="margin-top:8px"></p>
+<h2>② 速さ</h2>
+<div class="chips" id="rates"></div>
+<h2>③ 聞き比べ</h2>
+<div id="list"></div>
+<h2>④ 自由に試す</h2>
 <div class="free"><input id="free" value="พวกเรา"><button onclick="say(document.getElementById('free').value)">再生</button></div>
 <div id="st"></div>
 <script>
-const FIX=[
+{
+const L=[
  ['A','พวกเรา','今のアプリ'],
- ['B','พวก เรา','間にスペース'],
- ['C','พวก​เรา','見えない区切り'],
- ['D','พวก, เรา','間に読点'],
- ['E','พ่วกเรา','声調記号を足す（音は同じはず）'],
- ['F','ภวกเรา','同じ音の別の文字'],
+ ['B','พวก','พวก だけ'],
+ ['C','ผ้วกเรา','別の文字＋声調記号（音は同じはず）'],
+ ['D','พ่วกเรา','声調記号を足す（音は同じはず）'],
+ ['E','พัวกเรา','母音をはっきり書く'],
+ ['F','พวกเขา','彼ら'],
+ ['G','พวกเราไปด้วยกันครับ','例文'],
 ];
-const DIAG=[
- ['G','พวก','พวก だけ'],
- ['H','เรา','เรา だけ'],
- ['I','พวกเขา','彼ら'],
- ['J','พวกเราไปด้วยกันครับ','例文（単語カードの例文と同じ）'],
-];
-function row(r){return '<div class="row"><div class="k">'+r[0]+'</div><div class="n">'+r[1].replace('​','|')+'<small>'+r[2]+'</small></div><button data-t="'+r[1]+'">再生</button></div>';}
-document.getElementById('fix').innerHTML=FIX.map(row).join('');
-document.getElementById('diag').innerHTML=DIAG.map(row).join('');
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)say(b.dataset.t);});
-function say(t){
+let voices=[],vi=-1,rate=0.85;
+const RATES=[0.7,0.85,1];
+document.getElementById('list').innerHTML=L.map(r=>'<div class="row"><div class="k">'+r[0]+'</div><div class="n">'+r[1]+'<small>'+r[2]+'</small></div><button data-t="'+r[1]+'">再生</button></div>').join('');
+function drawRates(){document.getElementById('rates').innerHTML=RATES.map(x=>'<button data-r="'+x+'" class="'+(x===rate?'on':'')+'">'+(x===0.85?'0.85（アプリと同じ）':x)+'</button>').join('');}
+function drawVoices(){
+  const all=(speechSynthesis.getVoices()||[]);
+  voices=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('th'));
+  if(vi<0&&voices.length) vi=0;
+  const el=document.getElementById('voices');
+  el.innerHTML=voices.length?voices.map((v,i)=>'<button data-v="'+i+'" class="'+(i===vi?'on':'')+'">'+v.name+'</button>').join(''):'<span style="font-size:13px;color:#9a948a">タイ語の声が見つかりません</span>';
+  document.getElementById('vnote').textContent=voices.length?('タイ語の声：'+voices.length+'つ。一番左がアプリで使っている声です。'):'';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.t!==undefined) say(b.dataset.t);
+  else if(b.dataset.v!==undefined){vi=+b.dataset.v;drawVoices();}
+  else if(b.dataset.r!==undefined){rate=+b.dataset.r;drawRates();}
+});
+window.say=function(t){
   try{
     const syn=window.speechSynthesis; if(!syn||!t) return;
     syn.cancel();
-    const v=(syn.getVoices()||[]).find(v=>v.lang&&v.lang.toLowerCase().startsWith('th'));
     const u=new SpeechSynthesisUtterance(t);
-    u.lang='th-TH'; u.rate=0.85; if(v) u.voice=v;
+    u.lang='th-TH'; u.rate=rate; const v=voices[vi]; if(v) u.voice=v;
     syn.speak(u);
-    document.getElementById('st').textContent='声：'+(v?v.name:'（タイ語の声が見つからない）');
+    document.getElementById('st').textContent='声：'+(v?v.name+'（'+v.voiceURI+'）':'なし')+'／速さ '+rate;
   }catch(e){}
+};
+drawRates();
+if(window.speechSynthesis){drawVoices();speechSynthesis.onvoiceschanged=drawVoices;setTimeout(drawVoices,800);}
 }
-if(window.speechSynthesis) speechSynthesis.onvoiceschanged=()=>{};
 </script>
 </body></html>
