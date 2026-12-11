@@ -443,7 +443,7 @@ footer{text-align:center;padding:6px 0 2px;}
 <div class="wrap">
   <header>
     <div class="title-row">
-      <div><div class="title-th">Thai Pocket Cards</div><div id="verLabel" style="font-family:'PocaIPA','IBM Plex Mono','Noto Sans Mono',monospace;font-size:10px;color:#6e6a64;margin-top:2px;"></div></div>
+      <div><div class="title-th">Thai Pocket Cards</div><div id="verLabel" style="touch-action:manipulation;-webkit-user-select:none;user-select:none;font-family:'PocaIPA','IBM Plex Mono','Noto Sans Mono',monospace;font-size:10px;color:#6e6a64;margin-top:2px;"></div></div>
       <button id="planBtn" onclick="openPlanSheet()"></button>
       <button id="helpBtn" style="display:none;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#e6e3de;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">?</button>
     </div>
@@ -1753,7 +1753,7 @@ const fRO = s => s ? s.replace(/\{PR}/g, PT[st.gender].ro).replace(/\{PSR}/g, PT
 async function sto_get(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
 async function sto_set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 // アプリのバージョン。更新のたびにこの値を変更してください(日付など分かりやすいものでOK)
-const APP_VERSION = '2026-12-11b';
+const APP_VERSION = '2026-12-11c';
 {
   const vl=document.getElementById('verLabel');
   if(vl) vl.textContent='v'+APP_VERSION;
