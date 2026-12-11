@@ -1753,7 +1753,7 @@ const fRO = s => s ? s.replace(/\{PR}/g, PT[st.gender].ro).replace(/\{PSR}/g, PT
 async function sto_get(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
 async function sto_set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 // アプリのバージョン。更新のたびにこの値を変更してください(日付など分かりやすいものでOK)
-const APP_VERSION = '2026-12-11a';
+const APP_VERSION = '2026-12-11b';
 {
   const vl=document.getElementById('verLabel');
   if(vl) vl.textContent='v'+APP_VERSION;
@@ -4208,6 +4208,22 @@ function paywallOn(){ if(PAYWALL_LIVE) return true; try{ return sessionStorage.g
     const ok=await appConfirm(on?'【確認用】有料・無料の区別をオフに戻しますか?':'【確認用】この端末で、有料・無料の区別をオンにしますか?(販売開始前の確認用です)');
     if(!ok) return;
     try{ if(on){ localStorage.removeItem('poca:pw'); sessionStorage.removeItem('poca:pw'); } else localStorage.setItem('poca:pw','1'); }catch(err){}
+    location.reload();
+  });
+})();
+// 販売開始後(PAYWALL_LIVE)は上の切り替えが使えないので、同じ「バージョン表示を3秒以内に7回」で
+// この端末を「自分の端末」(GA4で内部トラフィックとして外す)に登録/解除する。ホーム画面のアプリは ?me=1 を付けて開けないため(2026-12-11)
+(function(){
+  if(!PAYWALL_LIVE) return;
+  let n=0, t=0;
+  document.addEventListener('click', async e=>{
+    if(!e.target.closest || !e.target.closest('#verLabel')) return;
+    const now=Date.now(); if(now-t>3000) n=0; t=now; n++;
+    if(n<7) return; n=0;
+    let on=false; try{ on=localStorage.getItem('poca:me')==='1'; }catch(err){}
+    const ok=await appConfirm(on?'この端末の「自分の端末」の登録を外しますか?(アクセス解析に数えられるようになります)':'この端末を「自分の端末」に登録しますか?(アクセス解析から外れます。開発者用)');
+    if(!ok) return;
+    try{ if(on) localStorage.removeItem('poca:me'); else localStorage.setItem('poca:me','1'); }catch(err){}
     location.reload();
   });
 })();
