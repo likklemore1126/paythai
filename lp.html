@@ -8,7 +8,15 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-DE7T1Q55VC');
+  // 開発者(TAKA)の端末は GA4 に「内部(internal)」として送り、レポートから外せるようにする(2026-12-11)。
+  // その端末で一度 ?me=1 を付けて開くと印が付き、?me=0 で外れる。保存先は localStorage(iPhoneはSafariとホーム画面のアプリで別々)
+  var POCA_ME=false;
+  try{ var meQ=new URLSearchParams(location.search).get('me');
+    if(meQ==='1') localStorage.setItem('poca:me','1'); else if(meQ==='0') localStorage.removeItem('poca:me');
+    POCA_ME = localStorage.getItem('poca:me')==='1';
+    if(meQ==='1'||meQ==='0') document.addEventListener('DOMContentLoaded',function(){ var d=document.createElement('div'); d.textContent = meQ==='1' ? '✓ この端末を「自分の端末」に登録しました(アクセス解析から外れます)' : 'この端末の「自分の端末」の登録を外しました'; d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99999;background:#2c3a2f;color:#e8f3ea;border:1px solid #7fb08a;border-radius:12px;padding:12px 14px;font:14px/1.5 sans-serif;text-align:center'; document.body.appendChild(d); setTimeout(function(){ d.remove(); },4000); });
+  }catch(e){}
+  gtag('config', 'G-DE7T1Q55VC', POCA_ME ? { traffic_type:'internal' } : {});
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thai Poca(タイポカ) ― 覚えて、話せるようになる。タイ語学習アプリ</title>
