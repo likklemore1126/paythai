@@ -20,7 +20,10 @@ button.on{border-color:#7fb08a;color:#bfe3c6;background:#2c3a2f}
 .free input{min-width:0;padding:12px;border-radius:12px;background:#262523;color:#fff;border:1px solid #3b3935;font-size:18px}
 #st{font-size:12px;color:#9a948a;margin-top:12px}
 </style></head><body>
-<h1>🔊 พวกเรา（私たち）の音声テスト 2回目</h1>
+<h1>🔊 พวกเรา（私たち）の音声テスト 3回目</h1>
+<h2>録音用（Androidで、上から順に1つずつ再生して画面録画）</h2>
+<p>アプリと同じ速さ（単語0.85、例文0.7）で読みます。1つ読み終わってから次を押してください。</p>
+<div id="rec"></div>
 <p>声と速さを選んでから、下の「再生」を押してください。「プアック・ラオ」に聞こえる組み合わせ（声の名前＋記号）を教えてください。</p>
 <h2>① 声を選ぶ</h2>
 <div class="chips" id="voices"><span style="font-size:13px;color:#9a948a">読み込み中…</span></div>
@@ -44,6 +47,13 @@ const L=[
  ['G','พวกเราไปด้วยกันครับ','例文'],
 ];
 let voices=[],vi=-1,rate=0.85;
+const REC=[
+ ['1','พวก',0.85],['2','พวกเรา',0.85],['3','พวกเขา',0.85],
+ ['4','พวกเราไปด้วยกันครับ',0.7],['5','พวกเราไปด้วยกันค่ะ',0.7],
+ ['6','พวกเขาเป็นเพื่อนกันมานานครับ',0.7],['7','พวกเขาเป็นเพื่อนกันมานานค่ะ',0.7],
+ ['8','พวกเขามาจากญี่ปุ่นครับ',0.7],['9','พวกเขามาจากญี่ปุ่นค่ะ',0.7],
+];
+document.getElementById('rec').innerHTML=REC.map(r=>'<div class="row"><div class="k">'+r[0]+'</div><div class="n">'+r[1]+'<small>速さ '+r[2]+'</small></div><button data-rt="'+r[1]+'" data-rr="'+r[2]+'">再生</button></div>').join('');
 const RATES=[0.7,0.85,1];
 document.getElementById('list').innerHTML=L.map(r=>'<div class="row"><div class="k">'+r[0]+'</div><div class="n">'+r[1]+'<small>'+r[2]+'</small></div><button data-t="'+r[1]+'">再生</button></div>').join('');
 function drawRates(){document.getElementById('rates').innerHTML=RATES.map(x=>'<button data-r="'+x+'" class="'+(x===rate?'on':'')+'">'+(x===0.85?'0.85（アプリと同じ）':x)+'</button>').join('');}
@@ -57,7 +67,8 @@ function drawVoices(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.t!==undefined) say(b.dataset.t);
+  if(b.dataset.rt!==undefined){const keep=rate;rate=+b.dataset.rr;say(b.dataset.rt);rate=keep;}
+  else if(b.dataset.t!==undefined) say(b.dataset.t);
   else if(b.dataset.v!==undefined){vi=+b.dataset.v;drawVoices();}
   else if(b.dataset.r!==undefined){rate=+b.dataset.r;drawRates();}
 });
