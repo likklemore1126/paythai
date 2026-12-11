@@ -23,7 +23,6 @@ button.on{border-color:#7fb08a;color:#bfe3c6;background:#2c3a2f}
 <h1>🔊 พวกเรา（私たち）の音声テスト 3回目</h1>
 <h2>今もらった録音（พวกเรา）</h2>
 <div class="row"><div class="k">★</div><div class="n">พวกเรา<small>Androidの録音を切り出したもの</small></div><button id="recPlay">再生</button></div>
-<audio id="recAud" src="tts_rec/phuakraw.mp3" preload="auto"></audio>
 <h2>録音用（Androidで、上から順に1つずつ再生して画面録画）</h2>
 <p>アプリと同じ速さ（単語0.85、例文0.7）で読みます。1つ読み終わってから次を押してください。</p>
 <div id="rec"></div>
@@ -73,8 +72,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.rt!==undefined){const keep=rate;rate=+b.dataset.rr;say(b.dataset.rt);rate=keep;}
   else if(b.dataset.t!==undefined) say(b.dataset.t);
   else if(b.dataset.v!==undefined){vi=+b.dataset.v;drawVoices();}
-  else if(b.dataset.r!==undefined){rate=+b.dataset.r;drawRates();
-document.getElementById('recPlay').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}const a=document.getElementById('recAud');a.currentTime=0;a.play().catch(()=>{});};}
+  else if(b.dataset.r!==undefined){rate=+b.dataset.r;drawRates();}
 });
 window.say=function(t){
   try{
@@ -85,6 +83,18 @@ window.say=function(t){
     syn.speak(u);
     document.getElementById('st').textContent='声：'+(v?v.name+'（'+v.voiceURI+'）':'なし')+'／速さ '+rate;
   }catch(e){}
+};
+let actx=null,recBuf=null;
+document.getElementById('recPlay').onclick=async()=>{
+  const st=document.getElementById('st');
+  try{speechSynthesis.cancel();}catch(e){}
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') await actx.resume();
+    if(!recBuf){const r=await fetch('tts_rec/phuakraw.mp3');const ab=await r.arrayBuffer();recBuf=await new Promise((ok,ng)=>actx.decodeAudioData(ab,ok,ng));}
+    const src=actx.createBufferSource();src.buffer=recBuf;src.connect(actx.destination);src.start(0);
+    st.textContent='録音を再生しました';
+  }catch(e){st.textContent='再生できませんでした：'+(e&&e.message||e);}
 };
 drawRates();
 if(window.speechSynthesis){drawVoices();speechSynthesis.onvoiceschanged=drawVoices;setTimeout(drawVoices,800);}
