@@ -86,7 +86,7 @@ window.say=function(t){
   }catch(e){}
 };
 let actx=null,recBuf=null;
-document.getElementById('recPlay').onclick=async()=>{
+if(document.getElementById('recPlay')) document.getElementById('recPlay').onclick=async()=>{
   const st=document.getElementById('st');
   try{speechSynthesis.cancel();}catch(e){}
   try{
